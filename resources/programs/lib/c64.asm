@@ -1,0 +1,25 @@
+; Names for the C64's chips.
+SPRITEX   = $D000               ; and every other one after it; Y is between
+SPRITEY   = $D001
+SPRITEXHI = $D010
+CONTROL1  = $D011
+RASTER    = $D012
+SPRITEON  = $D015
+CONTROL2  = $D016
+SPRITETALL = $D017
+MEMORY    = $D018
+VICIRQ    = $D019
+VICWANTS  = $D01A
+SPRITEBEHIND = $D01B
+SPRITEMULTI = $D01C
+SPRITEWIDE = $D01D
+SPRITEHIT = $D01E
+BORDER    = $D020
+BACK      = $D021
+SPRITECOLOUR = $D027
+SID       = $D400
+COLOURS   = $D800
+CIA1      = $DC00
+CIA2      = $DD00
+SCREEN    = $0400
+POINTERS  = SCREEN + $3F8

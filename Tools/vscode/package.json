@@ -1,0 +1,59 @@
+{
+  "name": "mac64-debug",
+  "displayName": "Mac64: C64 debugger",
+  "description": "Debug 6502 programs on Mac64, a Commodore 64 emulator: breakpoints in your source, stepping forwards and backwards, registers, memory, disassembly and watchpoints.",
+  "version": "0.1.0",
+  "publisher": "AcornPlayground",
+  "license": "GPL-3.0-or-later",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Debuggers"],
+  "keywords": ["commodore 64", "c64", "6502", "6510", "assembly", "emulator"],
+  "main": "./extension.js",
+  "activationEvents": ["onDebugResolve:mac64", "onDebugDynamicConfigurations:mac64"],
+  "contributes": {
+    "configuration": {
+      "title": "Mac64",
+      "properties": {
+        "mac64.server": {
+          "type": "string",
+          "default": "",
+          "description": "Where mac64-mcp is. Leave it empty to use the one in Mac64, wherever the app is."
+        }
+      }
+    },
+    "languages": [{ "id": "6502", "aliases": ["6502 Assembly"], "extensions": [".asm", ".a65"] }],
+    "breakpoints": [{ "language": "asm" }, { "language": "6502" }, { "language": "ca65" }, { "language": "acme" }, { "language": "kickassembler" }, { "language": "64tass" }, { "language": "plaintext" }],
+    "debuggers": [
+      {
+        "type": "mac64",
+        "label": "Mac64 (C64)",
+        "configurationAttributes": {
+          "launch": {
+            "required": ["program"],
+            "properties": {
+              "program": { "type": "string", "description": "What to run: 6502 source (assembled by Mac64, with its lines and labels), or a BASIC program, PRG, disc, tape or cartridge." },
+              "symbols": { "type": "string", "description": "A symbol file to take names from, when the program isn’t source: VICE, ACME, 64tass, ca65 or KickAssembler." },
+              "disc": { "type": "string", "description": "A disc or tape to put in with the program." },
+              "stopOnEntry": { "type": "boolean", "default": false, "description": "Stop at the program's first instruction, if it's source." },
+              "window": { "type": "boolean", "default": true, "description": "Run in the Mac64 window. Otherwise on a hidden C64." }
+            }
+          },
+          "attach": {
+            "properties": {
+              "symbols": { "type": "string", "description": "A symbol file to take names from." },
+              "stopOnEntry": { "type": "boolean", "default": false, "description": "Stop as soon as it's attached." }
+            }
+          }
+        },
+        "initialConfigurations": [
+          { "type": "mac64", "request": "launch", "name": "Run on Mac64", "program": "${workspaceFolder}/main.asm" }
+        ],
+        "configurationSnippets": [
+          { "label": "Mac64: Run a program", "body": { "type": "mac64", "request": "launch", "name": "Run on Mac64", "program": "^\"\\${workspaceFolder}/${1:main.asm}\"" } },
+          { "label": "Mac64: Run a program, with symbols", "body": { "type": "mac64", "request": "launch", "name": "Run it on Mac64", "program": "^\"\\${workspaceFolder}/${1:dist/game.prg}\"", "symbols": "^\"\\${workspaceFolder}/${2:build/game.sym}\"" } },
+          { "label": "Mac64: Attach to the C64 in the window", "body": { "type": "mac64", "request": "attach", "name": "Attach to Mac64" } }
+        ]
+      }
+    ]
+  }
+}

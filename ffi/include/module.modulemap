@@ -1,0 +1,5 @@
+module CC64 {
+    header "c64.h"
+    link "c64"
+    export *
+}

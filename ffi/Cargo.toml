@@ -1,0 +1,13 @@
+[package]
+name = "c64-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "c64"
+crate-type = ["staticlib"]
+
+[dependencies]
+c64-core = { path = "../core" }
+serde_json = "1"
