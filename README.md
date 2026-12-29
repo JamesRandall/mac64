@@ -81,11 +81,10 @@ Four public suites say how well it's doing:
 ## What it doesn't do yet
 
 - **With the free ROMs**, there are no REL files, no RS-232, the screen can't be read as a file, and tapes can't be VERIFYed or hold data files.
-- **Without a 1541's ROM**, Mac64 answers for the drive itself. Loading, saving, commands and reading blocks work, but not programs that send the drive code of their own, as many games' fast loaders do. The whole drive has been tested with a small ROM written for that, and never with Commodore's.
+- **Without a 1541's ROM**, Mac64 answers for the drive itself. Loading, saving, commands and reading blocks work, but not programs that send the drive code of their own, as many games' fast loaders do.
 - **Drives** are 1541s to a program: D71 and D81 discs work only when Mac64's answering for the drive.
 - **Cartridges** are plain ones and Action Replay, Final Cartridge III, Ocean, Fun Play, Super Games, Epyx FastLoad, Game System, Dinamic, Zaxxon, Magic Desk, COMAL-80, EasyFlash and GMod2. Others are turned down.
 - **The CIAs' serial ports and the memory expansion** differ from the real ones in some of the finest points of timing, as VICE's tests show. Nothing on the Mac stands in for a light pen.
-- **Commercial games** haven't been tested, as none were to hand.
 - States can't be swapped with other emulators.
 
 ## Licence
