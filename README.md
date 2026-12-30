@@ -87,6 +87,12 @@ Four public suites say how well it's doing:
 - **The CIAs' serial ports and the memory expansion** differ from the real ones in some of the finest points of timing, as VICE's tests show. Nothing on the Mac stands in for a light pen.
 - States can't be swapped with other emulators.
 
-## Licence
+## Licensing
+
+This project is publicly distributed under the GNU General Public License, version 3 or later.
+
+James Randall, as copyright holder, retains the right to distribute and license his original code under alternative terms, including incorporation into proprietary commercial products published under the Playable Things brand.
+
+Third-party components remain subject to their respective licences. This statement does not alter the rights granted to recipients under the GNU General Public License.
 
 GPL 3. BASIC is © Microsoft, under the MIT licence, and the KERNAL and characters are the Open ROMs project's, under the LGPL 3: see [Licences](Licences).
