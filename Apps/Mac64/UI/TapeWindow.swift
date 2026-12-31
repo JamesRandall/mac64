@@ -1,7 +1,6 @@
 import C64Kit
 import SwiftUI
 
-typealias JSON = [String: Any]
 
 /// The Datasette, with a counter and what's on the tape.
 struct TapeWindow: View {

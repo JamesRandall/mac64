@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The files Mac64 opens, for the desktop's file manager. (Certificates are .crt too, so a cartridge goes by how it begins. SID tunes' type is the desktop's own already.) -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-mac64-state">
+    <comment>Mac64 save state</comment>
+    <generic-icon name="application-x-generic"/>
+    <glob pattern="*.mac64state"/>
+  </mime-type>
+  <mime-type type="application/x-mac64-tape">
+    <comment>C64 tape image</comment>
+    <generic-icon name="media-tape"/>
+    <glob pattern="*.tap"/>
+    <glob pattern="*.t64"/>
+  </mime-type>
+  <mime-type type="application/x-mac64-disc">
+    <comment>C64 disc image</comment>
+    <generic-icon name="media-floppy"/>
+    <glob pattern="*.d64"/>
+    <glob pattern="*.d71"/>
+    <glob pattern="*.d81"/>
+    <glob pattern="*.g64"/>
+  </mime-type>
+  <mime-type type="application/x-mac64-cartridge">
+    <comment>C64 cartridge</comment>
+    <generic-icon name="application-x-generic"/>
+    <magic priority="60">
+      <match type="string" offset="0" value="C64 CARTRIDGE"/>
+    </magic>
+    <glob pattern="*.crt"/>
+  </mime-type>
+  <mime-type type="application/x-mac64-program">
+    <comment>C64 program</comment>
+    <generic-icon name="application-x-executable"/>
+    <glob pattern="*.prg"/>
+    <glob pattern="*.p00"/>
+  </mime-type>
+  <mime-type type="text/x-6502-source">
+    <comment>6502 source</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.a65"/>
+  </mime-type>
+</mime-info>

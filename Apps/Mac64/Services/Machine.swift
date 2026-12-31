@@ -1,8 +1,12 @@
-import AppKit
 import C64Agent
 import C64Kit
+import Foundation
+import Observation
+#if os(macOS)
+import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
+#endif
 
 /// The C64 in the window: what the menus, toolbar, library and agents all
 /// work.
@@ -53,6 +57,10 @@ final class Machine {
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var pausedByBackground = false
     @ObservationIgnored let debugger = DebuggerModel()
+    #if os(Linux)
+    /// The window's, for the self-test.
+    @ObservationIgnored weak var renderer: Renderer?
+    #endif
 
     nonisolated static let tapeTypes = ["tap", "t64"], discTypes = ["d64", "d71", "d81", "g64"], cartridgeTypes = ["crt"], programTypes = ["prg", "p00", "bas", "sid", "asm", "a65", "s"]
     nonisolated static let stateType = "mac64state"
@@ -169,7 +177,7 @@ final class Machine {
     private func workingFile(_ u: URL) -> URL {
         let e = u.pathExtension.lowercased()
         let cart = Self.cartridgeTypes.contains(e)
-        let kept = (cart || Self.discTypes.contains(e)) && FileManager.default.isWritableFile(atPath: u.path) && !u.path.hasPrefix(Bundle.main.bundlePath)
+        let kept = (cart || Self.discTypes.contains(e)) && FileManager.default.isWritableFile(atPath: u.path) && !Platform.isOurs(u)
         guard !kept, let r = try? C64.command("look", ["path": u.path]) as? [String: Any] else { return u }
         // (What's in a ZIP says what the copy is.)
         switch r["kind"] as? String {
@@ -225,7 +233,7 @@ final class Machine {
             if held { sync() } else { resume() }
         }
         AppSettings.shared.remember(u)
-        NSDocumentController.shared.noteNewRecentDocumentURL(u)
+        Platform.noteRecent(u)
         mediaNumber += 1
         debugger.changed()
         return r
@@ -237,15 +245,9 @@ final class Machine {
         self.do { _ = try start(u, run: false, drive: drive); say("Put in \(GameLibrary.shared.title(for: u))") }
     }
 
-    private func choose(_ types: [String], _ message: String) -> URL? {
-        let p = NSOpenPanel()
-        p.allowedContentTypes = types.compactMap { UTType(filenameExtension: $0) }
-        p.message = message
-        return p.runModal() == .OK ? p.url : nil
-    }
-    func openFile() { if let u = choose(Self.mediaTypes + [Self.stateType], "Choose a disc, tape, cartridge, program or tune") { open(u) } }
-    func insertTape() { if let u = choose(Self.tapeTypes + ["zip"], "Choose the tape to put in") { insert(u) } }
-    func insertDisc(_ drive: Int) { if let u = choose(Self.discTypes + ["zip"], "Choose the disc for drive \(8 + drive)") { insert(u, drive: drive) } }
+    func openFile() { Platform.choose(Self.mediaTypes + [Self.stateType], "Choose a disc, tape, cartridge, program or tune") { [self] u in open(u) } }
+    func insertTape() { Platform.choose(Self.tapeTypes + ["zip"], "Choose the tape to put in") { [self] u in insert(u) } }
+    func insertDisc(_ drive: Int) { Platform.choose(Self.discTypes + ["zip"], "Choose the disc for drive \(8 + drive)") { [self] u in insert(u, drive: drive) } }
 
     /// The other sides of a game that has several, beside this one.
     func otherSides(_ m: Media?) -> [URL] {
@@ -267,12 +269,10 @@ final class Machine {
     }
     /// What's been recorded becomes a tape in a file.
     func saveRecording() {
-        let p = NSSavePanel()
-        p.allowedContentTypes = [UTType(filenameExtension: "tap")].compactMap(\.self)
-        p.nameFieldStringValue = "My Tape.tap"
-        guard p.runModal() == .OK, let u = p.url else { return }
-        deck("finish", ["path": u.path])
-        if error == nil { tape = Media(url: u, file: u) }
+        Platform.save(as: "My Tape.tap") { [self] u in
+            deck("finish", ["path": u.path])
+            if error == nil { tape = Media(url: u, file: u) }
+        }
     }
 
     func ejectDisc(_ drive: Int) {
@@ -285,19 +285,16 @@ final class Machine {
     }
     /// A new, formatted disc, in a file. What sort goes by its name.
     func newDisc(_ drive: Int) {
-        let p = NSSavePanel()
-        p.allowedContentTypes = Self.discTypes.compactMap { UTType(filenameExtension: $0) }
-        p.nameFieldStringValue = "My Disc.d64"
-        p.message = "Where the new disc’s kept. A .d64 is what most C64s had; .d71 and .d81 hold more."
-        guard p.runModal() == .OK, let u = p.url else { return }
-        self.do {
-            try C64.command("new_disc", ["path": u.path, "format": u.pathExtension, "name": u.deletingPathExtension().lastPathComponent])
-            _ = try start(u, run: false, drive: drive)
-            say("A new disc’s in drive \(8 + drive)")
+        Platform.save(as: "My Disc.d64", types: Self.discTypes, "Where the new disc’s kept. A .d64 is what most C64s had; .d71 and .d81 hold more.") { [self] u in
+            self.do {
+                try C64.command("new_disc", ["path": u.path, "format": u.pathExtension, "name": u.deletingPathExtension().lastPathComponent])
+                _ = try start(u, run: false, drive: drive)
+                say("A new disc’s in drive \(8 + drive)")
+            }
         }
     }
 
-    func insertCartridge() { if let u = choose(Self.cartridgeTypes + ["zip"], "Choose the cartridge to plug in") { open(u) } }
+    func insertCartridge() { Platform.choose(Self.cartridgeTypes + ["zip"], "Choose the cartridge to plug in") { [self] u in open(u) } }
     /// (Pulling one out resets the C64, as putting one in does.)
     func ejectCartridge() {
         guard let h = host else { return }
@@ -310,8 +307,12 @@ final class Machine {
     }
     /// Gives the Mac its mouse back.
     func releaseMouse() {
+        #if os(Linux)
+        ConsoleWindow.capture(false)
+        #else
         func free(_ v: NSView) { (v as? ScreenMTKView)?.isCaptured = false; v.subviews.forEach(free) }
         for w in NSApp.windows { w.contentView.map(free) }
+        #endif
         InputCenter.shared.releaseKeys()
     }
     /// The button on a freezer cartridge.
@@ -324,16 +325,14 @@ final class Machine {
 
     /// Types what's on the clipboard.
     func paste() {
-        guard let s = NSPasteboard.general.string(forType: .string), !s.isEmpty else { return }
-        type(s)
+        Platform.readText { [self] s in if !s.isEmpty { type(s) } }
     }
     func type(_ s: String) { host?.send { _ = try? $0.command("type", ["text": s]) } }
     func stopTyping() { host?.send { _ = try? $0.command("stop_typing") } }
     /// Copies the words on the screen.
     func copyText() {
         guard let h = host, let t = try? h.ask({ $0.object("screen_text")["text"] as? String ?? "" }) else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(t, forType: .string)
+        Platform.copy(t)
         say("Copied the text")
     }
 
@@ -421,13 +420,9 @@ final class Machine {
     }
     func saveStateAs() {
         guard host != nil else { return }
-        let p = NSSavePanel()
-        p.allowedContentTypes = [UTType(filenameExtension: Self.stateType)].compactMap(\.self)
-        p.nameFieldStringValue = "\(title).\(Self.stateType)"
-        guard p.runModal() == .OK, let u = p.url else { return }
-        self.do { try saveState(u) }
+        Platform.save(as: "\(title).\(Self.stateType)") { [self] u in self.do { try saveState(u) } }
     }
-    func loadStateFrom() { if let u = choose([Self.stateType], "Choose a state") { open(u) } }
+    func loadStateFrom() { Platform.choose([Self.stateType], "Choose a state") { [self] u in open(u) } }
 
     // MARK: Pictures and movies
 
@@ -444,8 +439,7 @@ final class Machine {
     }
     func copyScreenshot() {
         guard let i = host?.published.picture.television else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.writeObjects([NSImage(cgImage: i, size: .zero)])
+        Platform.copy(i)
         say("Copied")
     }
     func toggleRecording() {
@@ -470,6 +464,7 @@ enum Windows {
     enum ID: String, CaseIterable {
         case welcome, console, library, tape, disc, hardware, roms, printer, basic, debugger, graphics, agentSetup = "mcp-setup", agentLog = "mcp-log", whatsNew = "whats-new"
     }
+    #if os(macOS)
     static var action: OpenWindowAction?
     static var dismiss: DismissWindowAction?
     static func adopt(_ open: OpenWindowAction, _ dismiss: DismissWindowAction) {
@@ -481,4 +476,5 @@ enum Windows {
         action?(id: id.rawValue)
         NSApp.activate()
     }
+    #endif
 }

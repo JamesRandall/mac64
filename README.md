@@ -1,6 +1,6 @@
 # Mac64
 
-A Commodore 64 for your Mac: a native app in Swift, around an emulator in Rust.
+A Commodore 64 for your Mac, or for Linux: a native app in Swift for each (SwiftUI and Metal, or GTK 4 and libadwaita), around an emulator in Rust.
 
 ![The welcome screen](docs/welcome.jpg)
 
@@ -9,7 +9,7 @@ A Commodore 64 for your Mac: a native app in Swift, around an emulator in Rust.
 - **The Game Library.** Your own games, six programs written for Mac64, and a list of 25 classics to look out. No commercial games are included.
 - **Rewind**, save states, screenshots and movies.
 - **The debugger.** Goes forwards and backwards, through 6502, your source or BASIC. Breakpoints on code, memory, interrupts, crashes, lines of the picture and lines of BASIC, with conditions and log messages; a profiler and a trace; the hardware's insides, with voices you can silence; a graphics finder.
-- **BASIC.** Edit the program in the C64 in a Mac window, and watch its variables.
+- **BASIC.** Edit the program in the C64 in a window of its own, and watch its variables.
 - **Agents and editors.** An MCP server and a debug adapter, for the C64 in the window or a hidden one.
 
 ![The included demo, Sunrise](docs/console.jpg)
@@ -37,9 +37,22 @@ scripts/build-wasm.sh         # the core for browsers, build/wasm/c64.wasm
 
 If the build says `actool isn't working`, run `xcodebuild -runFirstLaunch` once. Until then the app has a plain icon, not a layered one.
 
+### On Linux
+
+Mac64 is a GNOME app on Linux, with the same core, library, debugger and agent tools. Releases have a `.deb` for Ubuntu and Debian (26.04's libraries or later) and a `.tar.xz` with an installer for others, for Intel and Arm. To build it you need Swift 6.2, Rust, GTK 4 and libadwaita:
+
+```sh
+scripts/linux-deps.sh           # what it builds against
+scripts/install-linux.sh        # builds it, and installs it in ~/.local
+```
+
+Shortcuts use Alt where this page has ⌘, as Ctrl is the C64's. [docs/linux.md](docs/linux.md) has the rest.
+
 ## Keys
 
 Type as you always do; or, in Settings, have each key where it was on a C64. The Commodore key is Option, RUN/STOP is Escape, and RESTORE is Page Up or F12. ⌘J makes the cursor keys, Space and Option a joystick; game controllers just work. Most games want port 2, and the Joystick menu swaps them. ⌘V types what's on the clipboard, and ⌘C copies the words on the screen.
+
+On Linux, the Commodore key is right Ctrl (and right Alt, where that isn't AltGr), CTRL is Ctrl, and left Alt does what ⌘ does here.
 
 ## Agents, and VS Code
 
@@ -56,7 +69,8 @@ claude mcp add mac64 -- /Applications/Mac64.app/Contents/MacOS/mac64-mcp --attac
 | `core` | The emulator, debugger, assembler and file formats. No clocks, threads or windows: the same input always gives the same result |
 | `ffi`, `Apps/C64Kit` | The core for C, and that for Swift |
 | `cli` | `mac64-cli`, for scripts: runs things, takes pictures, lists BASIC, looks in tapes and discs |
-| `Apps/Mac64` | The app |
+| `Apps/Mac64` | The app; its Linux interface is in `Linux/` |
+| `Apps/System` | The libraries it uses on Linux |
 | `Tools/C64Agent`, `Tools/mac64-mcp` | The MCP server and debug adapter |
 | `resources/programs` | The included programs |
 | `resources/roms` | The free ROMs, with the source of BASIC and of the KERNAL's changes |

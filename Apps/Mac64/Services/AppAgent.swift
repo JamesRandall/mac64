@@ -1,7 +1,7 @@
-import Foundation
 import C64Agent
 import C64Kit
-import SwiftUI
+import Foundation
+import Observation
 
 /// What agents have done here.
 @MainActor @Observable
